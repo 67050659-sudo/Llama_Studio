@@ -5,21 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Keychron Nape Pro – Trackball for keyboard-first people</title>
   <style>
+    :root { --accent:#0a58ff; --alt:#f6f5f1; --text:#1a1a1a; --muted:#555; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; font-family: system-ui, sans-serif; color: #1a1a1a; line-height: 1.6; }
-    nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #ddd;
-          display: flex; gap: 1.25rem; padding: 1rem 2rem; }
-    nav a { text-decoration: none; color: #444; font-weight: 500; }
-    nav a:hover { color: #0a58ff; }
-    section { padding: 4rem 2rem; max-width: 800px; margin: auto; scroll-margin-top: 4rem; }
-    section:nth-child(even) { background: #f6f5f1; max-width: none; }
-    section:nth-child(even) > * { max-width: 800px; margin-left: auto; margin-right: auto; }
-    img { max-width: 100%; border-radius: 12px; }
-    .btn { display: inline-block; padding: .75rem 1.5rem; background: #0a58ff;
-           color: #fff; border-radius: 8px; text-decoration: none; }
+    body { margin:0; font-family:system-ui,sans-serif; color:var(--text); line-height:1.6; }
+
+    /* Progress bar */
+    #progress { position:fixed; top:0; left:0; height:4px; width:0; background:var(--accent); z-index:100; }
+
+    /* Navbar */
+    nav { position:sticky; top:0; z-index:50; display:flex; gap:1.25rem; padding:1rem 2rem;
+          background:rgba(255,255,255,.95); backdrop-filter:blur(6px);
+          border-bottom:1px solid #ddd; overflow-x:auto; }
+    nav a { text-decoration:none; color:var(--muted); font-weight:500; white-space:nowrap;
+            padding-bottom:4px; border-bottom:2px solid transparent; transition:.2s; }
+    nav a:hover { color:var(--accent); }
+    nav a.active { color:var(--accent); border-color:var(--accent); }
+
+    /* Sections */
+    section { padding:4rem 1.5rem; scroll-margin-top:4rem; }
+    section:nth-of-type(even) { background:var(--alt); }
+    .wrap { max-width:800px; margin:auto; }
+    h1 { font-size:2.5rem; margin:0 0 .5rem; }
+    h2 { font-size:1.8rem; margin-top:0; }
+
+    /* Reveal on scroll */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .6s, transform .6s; }
+    .reveal.show { opacity:1; transform:none; }
+
+    /* Hero image */
+    .hero-img { width:100%; border-radius:12px; cursor:zoom-in; transition:transform .3s, box-shadow .3s; }
+    .hero-img:hover { transform:scale(1.02); box-shadow:0 12px 30px rgba(0,0,0,.18); }
+    .hint { font-size:.85rem; color:var(--muted); }
+    dialog { border:none; padding:0; background:transparent; max-width:92vw; }
+    dialog::backdrop { background:rgba(0,0,0,.8); }
+    dialog img { max-width:92vw; max-height:90vh; border-radius:12px; cursor:zoom-out; }
+
+    /* Spec cards */
+    .specs { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.75rem; }
+    .spec { font:inherit; text-align:left; padding:1rem; border:2px solid #ddd; border-radius:10px;
+            background:#fff; cursor:pointer; transition:.2s; }
+    .spec:hover { border-color:var(--accent); transform:translateY(-3px); }
+    .spec.active { border-color:var(--accent); background:#eef3ff; }
+    .spec strong { display:block; }
+    #spec-info { margin-top:1rem; padding:1rem; border-left:4px solid var(--accent); background:#fff; border-radius:6px; }
+
+    /* Tabs */
+    .tabs { display:flex; gap:.5rem; margin-bottom:1rem; }
+    .tab { font:inherit; padding:.6rem 1.4rem; border:2px solid var(--accent); border-radius:999px;
+           background:#fff; color:var(--accent); cursor:pointer; transition:.2s; }
+    .tab.active { background:var(--accent); color:#fff; }
+    .panel { display:none; }
+    .panel.active { display:block; animation:fade .4s; }
+    .panel li { margin:.4rem 0; }
+    @keyframes fade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+    /* Stars */
+    .stars button { font-size:2rem; background:none; border:none; cursor:pointer; color:#ccc; padding:0 .1rem; transition:.15s; }
+    .stars button.on { color:#f5a623; }
+    .stars button:hover { transform:scale(1.2); }
+
+    /* Buttons */
+    .btn { display:inline-block; padding:.75rem 1.5rem; background:var(--accent); color:#fff;
+           border-radius:8px; text-decoration:none; transition:.2s; }
+    .btn:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(10,88,255,.35); }
+    #toTop { position:fixed; right:1.25rem; bottom:1.25rem; width:46px; height:46px; border:none;
+             border-radius:50%; background:var(--accent); color:#fff; font-size:1.3rem; cursor:pointer;
+             opacity:0; pointer-events:none; transition:.3s; }
+    #toTop.visible { opacity:1; pointer-events:auto; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      * { transition:none !important; animation:none !important; }
+      .reveal { opacity:1; transform:none; }
+    }
   </style>
 </head>
 <body>
+  <div id="progress"></div>
+
   <nav>
     <a href="#image">Image</a><a href="#details">Details</a><a href="#pros">Pros</a>
     <a href="#cons">Cons</a><a href="#review">Review</a><a href="#buy">Buy</a>
@@ -27,51 +90,162 @@
   </nav>
 
   <section id="image">
-    <h1>Keychron Nape Pro</h1>
-    <p>Keep your hands on the keyboard.</p>
-    <img src="Keychron-Nape-Pro-Wireless-Trackball-Mouse-3.jpg" alt="Keychron Nape Pro trackball below a keyboard" align="center">
+    <div class="wrap reveal">
+      <h1>Keychron Nape Pro</h1>
+      <p>Keep your hands on the keyboard.</p>
+      <img class="hero-img" id="hero"
+           src="images/Keychron-Nape-Pro-Wireless-Trackball-Mouse-3.jpg"
+           alt="Keychron Nape Pro wireless trackball mouse">
+      <p class="hint">Click the image to zoom. Image: Keychron.</p>
+    </div>
   </section>
 
+  <dialog id="lightbox">
+    <img src="images/Keychron-Nape-Pro-Wireless-Trackball-Mouse-3.jpg" alt="Keychron Nape Pro, enlarged">
+  </dialog>
+
   <section id="details">
-    <h2>Details</h2>
-    <ul>
-      <li>25mm trackball</li>
-      <li>6 customizable buttons + control dial</li>
-      <li>2.4 GHz, Bluetooth, USB-C wired</li>
-      <li>ZMK programmable via Keychron Launcher</li>
-    </ul>
+    <div class="wrap reveal">
+      <h2>Details</h2>
+      <p>Tap a card to learn more.</p>
+      <div class="specs">
+        <button class="spec" data-info="The 25mm trackball sits below your spacebar, so your thumb moves the cursor and your hands stay in typing position."><strong>25mm trackball</strong>Thumb-operated</button>
+        <button class="spec" data-info="Six customizable buttons plus an adjustable control dial, so you can set up shortcuts that suit your work."><strong>6 buttons + dial</strong>Customizable</button>
+        <button class="spec" data-info="Connect with 2.4 GHz, Bluetooth or a USB-C wired cable."><strong>3 ways to connect</strong>2.4 GHz, Bluetooth, USB-C</button>
+        <button class="spec" data-info="Runs ZMK firmware. You configure it with the Keychron Launcher web app."><strong>ZMK firmware</strong>Keychron Launcher</button>
+        <button class="spec" data-info="8-angle placement lets you fit it to different keyboard and desk setups."><strong>8-angle placement</strong>Flexible setup</button>
+        <button class="spec" data-info="135 x 35.4 x 36.7 mm and about 82 g. No mouse pad needed."><strong>Compact</strong>135 mm wide, ~82 g</button>
+      </div>
+      <p id="spec-info">Select a card above.</p>
+    </div>
   </section>
 
   <section id="pros">
-    <h2>Pros</h2>
-    <ul>
-      <li>Less hand movement</li>
-      <li>Silent clicks</li>
-      <li>Fully remappable</li>
-    </ul>
+    <div class="wrap reveal">
+      <h2>Pros and Cons</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-target="pros-list" role="tab">Pros</button>
+        <button class="tab" data-target="cons-list" role="tab">Cons</button>
+      </div>
+      <ul class="panel active" id="pros-list">
+        <li>Less hand movement</li>
+        <li>Silent clicks</li>
+        <li>Needs no space for a mouse pad</li>
+        <li>Fully remappable</li>
+        <li>Three ways to connect</li>
+      </ul>
+      <ul class="panel" id="cons-list">
+        <li>Takes time to build muscle memory</li>
+        <li>A thumb-operated ball isn't for everyone</li>
+        <li>Needs a free strip in front of the keyboard</li>
+      </ul>
+    </div>
   </section>
 
-  <section id="cons">
-    <h2>Cons</h2>
-    <ul>
-      <li>Learning curve for a thumb-operated ball</li>
-      <li>Needs a free strip below your keyboard</li>
-    </ul>
-  </section>
+  <!-- Keeps #cons working for the navbar link -->
+  <section id="cons" style="padding:0; scroll-margin-top:4rem;"></section>
 
   <section id="review">
-    <h2>Review</h2>
-    <p>Write your own verdict here.</p>
+    <div class="wrap reveal">
+      <h2>Review</h2>
+      <p>Write your own verdict here in two or three short sentences.</p>
+      <p>Rate it yourself:</p>
+      <div class="stars" id="stars" aria-label="Star rating">
+        <button aria-label="1 star">★</button><button aria-label="2 stars">★</button>
+        <button aria-label="3 stars">★</button><button aria-label="4 stars">★</button>
+        <button aria-label="5 stars">★</button>
+      </div>
+      <p id="rating-text"></p>
+    </div>
   </section>
 
   <section id="buy">
-    <h2>How to buy</h2>
-    <a class="btn" href="https://www.keychron.com/products/keychron-nape-pro-wireless-trackball-mouse">Buy at Keychron</a>
+    <div class="wrap reveal">
+      <h2>How to buy</h2>
+      <p>Order from the official store.</p>
+      <a class="btn" href="https://www.keychron.com/products/keychron-nape-pro-wireless-trackball-mouse" target="_blank" rel="noopener">Buy at Keychron</a>
+    </div>
   </section>
 
   <section id="contact">
-    <h2>Contact</h2>
-    <p>your-email@example.com</p>
+    <div class="wrap reveal">
+      <h2>Contact</h2>
+      <p>Email: <span id="email">your-email@example.com</span>
+        <button class="tab" id="copy">Copy</button></p>
+    </div>
   </section>
+
+  <button id="toTop" aria-label="Back to top">↑</button>
+
+  <script>
+    // Progress bar + back-to-top
+    const bar = document.getElementById('progress');
+    const toTop = document.getElementById('toTop');
+    addEventListener('scroll', () => {
+      const h = document.documentElement;
+      bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+      toTop.classList.toggle('visible', h.scrollTop > 400);
+    });
+    toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Highlight navbar link for the section in view
+    const links = document.querySelectorAll('nav a');
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+
+    // Fade-in on scroll
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+
+    // Image lightbox
+    const box = document.getElementById('lightbox');
+    document.getElementById('hero').onclick = () => box.showModal();
+    box.onclick = () => box.close();
+
+    // Spec cards
+    const info = document.getElementById('spec-info');
+    document.querySelectorAll('.spec').forEach(card => {
+      card.onclick = () => {
+        document.querySelectorAll('.spec').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        info.textContent = card.dataset.info;
+      };
+    });
+
+    // Pros / Cons tabs
+    const tabs = document.querySelectorAll('.tabs .tab');
+    tabs.forEach(tab => {
+      tab.onclick = () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      };
+    });
+
+    // Star rating
+    const stars = document.querySelectorAll('#stars button');
+    stars.forEach((star, i) => {
+      star.onclick = () => {
+        stars.forEach((s, j) => s.classList.toggle('on', j <= i));
+        document.getElementById('rating-text').textContent = 'You rated it ' + (i + 1) + ' out of 5. Thanks!';
+      };
+    });
+
+    // Copy email
+    document.getElementById('copy').onclick = e => {
+      navigator.clipboard.writeText(document.getElementById('email').textContent);
+      e.target.textContent = 'Copied!';
+      setTimeout(() => e.target.textContent = 'Copy', 1500);
+    };
+  </script>
 </body>
 </html>
