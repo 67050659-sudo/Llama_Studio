@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Calc — Glassmorphic Scientific Calculator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Theme CSS Variables */
+    :root,
+    [data-theme="midnight"] {
+      --bg-base: #07090f;
+      --orb-1: rgba(99, 102, 241, 0.38);
+      --orb-2: rgba(236, 72, 153, 0.28);
+      --orb-3: rgba(14, 165, 233, 0.28);
+      --accent: #818cf8;
+      --accent-strong: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.45);
+      --glass-bg: rgba(15, 23, 42, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-surface: rgba(255, 255, 255, 0.05);
+      --glass-surface-hover: rgba(255, 255, 255, 0.11);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --op-bg: rgba(99, 102, 241, 0.18);
+      --op-text: #c7d2fe;
+      --eq-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    }
+
+    [data-theme="aurora"] {
+      --bg-base: #040d12;
+      --orb-1: rgba(16, 185, 129, 0.36);
+      --orb-2: rgba(6, 182, 212, 0.30);
+      --orb-3: rgba(139, 92, 246, 0.24);
+      --accent: #34d399;
+      --accent-strong: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.45);
+      --glass-bg: rgba(8, 25, 32, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-surface: rgba(255, 255, 255, 0.05);
+      --glass-surface-hover: rgba(255, 255, 255, 0.11);
+      --text-primary: #f0fdfa;
+      --text-secondary: #99f6e4;
+      --op-bg: rgba(16, 185, 129, 0.18);
+      --op-text: #a7f3d0;
+      --eq-grad: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    }
+
+    [data-theme="sunset"] {
+      --bg-base: #12080a;
+      --orb-1: rgba(244, 63, 94, 0.36);
+      --orb-2: rgba(249, 115, 22, 0.30);
+      --orb-3: rgba(234, 179, 8, 0.20);
+      --accent: #fb7185;
+      --accent-strong: #f43f5e;
+      --accent-glow: rgba(244, 63, 94, 0.45);
+      --glass-bg: rgba(30, 14, 18, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-surface: rgba(255, 255, 255, 0.05);
+      --glass-surface-hover: rgba(255, 255, 255, 0.11);
+      --text-primary: #fff1f2;
+      --text-secondary: #fda4af;
+      --op-bg: rgba(244, 63, 94, 0.18);
+      --op-text: #fecdd3;
+      --eq-grad: linear-gradient(135deg, #f43f5e 0%, #f97316 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      transition: background-color 0.5s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    .font-mono-calc {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Ambient animated background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+      transition: background 0.6s ease;
+    }
+
+    .orb-1 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 520px;
+      max-height: 520px;
+      top: -10%;
+      left: -8%;
+      background: radial-gradient(circle, var(--orb-1), transparent 70%);
+      animation: float1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 38vw;
+      height: 38vw;
+      max-width: 460px;
+      max-height: 460px;
+      bottom: -12%;
+      right: -6%;
+      background: radial-gradient(circle, var(--orb-2), transparent 70%);
+      animation: float2 18s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 380px;
+      max-height: 380px;
+      top: 40%;
+      left: 55%;
+      background: radial-gradient(circle, var(--orb-3), transparent 70%);
+      animation: float3 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(60px, 45px) scale(1.12); }
+    }
+
+    @keyframes float2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-55px, -40px) scale(1.08); }
+    }
+
+    @keyframes float3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-45px, 35px) scale(0.92); }
+    }
+
+    /* Glass container */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: background 0.4s ease, border-color 0.4s ease, width 0.35s ease;
+    }
+
+    /* Calculator Buttons */
+    .calc-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1rem;
+      background: var(--glass-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .calc-btn:hover {
+      background: var(--glass-surface-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    .calc-btn:active,
+    .calc-btn.is-pressed {
+      transform: scale(0.93);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .calc-btn.btn-op {
+      background: var(--op-bg);
+      color: var(--op-text);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .calc-btn.btn-op:hover {
+      box-shadow: 0 0 18px -2px var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .calc-btn.btn-sci {
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .calc-btn.btn-sci:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .calc-btn.btn-eq {
+      background: var(--eq-grad);
+      color: #ffffff;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 10px 25px -8px var(--accent-glow);
+    }
+
+    .calc-btn.btn-eq:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 12px 30px -6px var(--accent-glow);
+    }
+
+    .calc-btn.btn-clear {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .calc-btn.btn-clear:hover {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    /* Display scrollbar hiding */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle custom scrollbar for history */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Toast animation */
+    #toast {
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* Scientific keypad collapse */
+    #scientific-panel {
+      transition: opacity 0.3s ease, max-height 0.35s ease, margin 0.3s ease;
+      overflow: hidden;
+    }
+    #scientific-panel.collapsed {
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+      pointer-events: none;
+    }
+    #scientific-panel.expanded {
+      max-height: 220px;
+      opacity: 1;
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body data-theme="midnight" class="flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Animated ambient background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Main Workspace Wrapper -->
+  <main class="relative z-10 w-full max-w-5xl flex flex-col lg:flex-row items-center lg:items-stretch justify-center gap-5">
+
+    <!-- Calculator Card -->
+    <section
+      id="calculator-card"
+      class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 flex flex-col"
+      aria-label="Calculator"
+    >
+      <!-- Top Bar: Brand, Mode Toggle, Theme Switcher, History Toggle -->
+      <header class="flex items-center justify-between gap-2 mb-5">
+        <!-- Mode Toggle Pill -->
+        <div class="flex items-center bg-black/25 p-1 rounded-full border border-white/10">
+          <button
+            id="mode-std"
+            type="button"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+            aria-pressed="true"
+          >
+            Standard
+          </button>
+          <button
+            id="mode-sci"
+            type="button"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+            aria-pressed="false"
+          >
+            Scientific
+          </button>
+        </div>
+
+        <!-- Right Controls: Theme Dots & History Button -->
+        <div class="flex items-center gap-2">
+          <!-- Theme Switcher -->
+          <div class="flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-full border border-white/10" role="group" aria-label="Theme Switcher">
+            <button
+              type="button"
+              data-theme-btn="midnight"
+              title="Midnight Neon"
+              class="w-3.5 h-3.5 rounded-full bg-indigo-500 ring-2 ring-white/80 transition-transform hover:scale-110"
+            ></button>
+            <button
+              type="button"
+              data-theme-btn="aurora"
+              title="Aurora Glass"
+              class="w-3.5 h-3.5 rounded-full bg-emerald-400 ring-0 ring-white/80 transition-transform hover:scale-110"
+            ></button>
+            <button
+              type="button"
+              data-theme-btn="sunset"
+              title="Sunset Coral"
+              class="w-3.5 h-3.5 rounded-full bg-rose-500 ring-0 ring-white/80 transition-transform hover:scale-110"
+            ></button>
+          </div>
+
+          <!-- History Drawer Toggle -->
+          <button
+            id="history-toggle"
+            type="button"
+            title="Toggle History"
+            aria-label="Toggle Calculation History"
+            class="p-2 rounded-full bg-black/25 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition-all"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dual-Line Display -->
+      <div class="relative rounded-2xl bg-black/30 border border-white/10 p-4 sm:p-5 mb-5 min-h-[126px] flex flex-col justify-between overflow-hidden">
+        <!-- Angle Mode Indicator & Copy Button -->
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+          <button
+            id="angle-toggle"
+            type="button"
+            class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 font-semibold transition-colors"
+            title="Toggle Degrees / Radians"
+          >
+            DEG
+          </button>
+
+          <button
+            id="copy-btn"
+            type="button"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition-all"
+            title="Copy result to clipboard"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <!-- Expression Line -->
+        <div
+          id="display-expression"
+          class="font-mono-calc text-right text-sm sm:text-base text-slate-400 whitespace-nowrap overflow-x-auto no-scrollbar min-h-[24px]"
+        ></div>
+
+        <!-- Live Preview / Result Line -->
+        <div
+          id="display-result"
+          class="font-mono-calc text-right text-3xl sm:text-4xl font-bold tracking-tight whitespace-nowrap overflow-x-auto no-scrollbar mt-1"
+        >0</div>
+      </div>
+
+      <!-- Scientific Functions Panel (collapsible) -->
+      <div id="scientific-panel" class="collapsed grid grid-cols-5 gap-2.5">
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="sin(">sin</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="cos(">cos</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="tan(">tan</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="(">(</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value=")">)</button>
+
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="log(">log</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="ln(">ln</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="sqrt(">√</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="^">xʸ</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="!">n!</button>
+
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="π">π</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="e">e</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="^2">x²</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="1/(">1/x</button>
+        <button type="button" class="calc-btn btn-sci py-2.5 text-sm" data-value="%">%</button>
+      </div>
+
+      <!-- Standard Keypad -->
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+        <button type="button" class="calc-btn btn-clear py-4 text-base font-semibold" data-action="clear">AC</button>
+        <button type="button" class="calc-btn btn-op py-4 text-base" data-action="backspace" aria-label="Backspace">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+          </svg>
+        </button>
+        <button type="button" class="calc-btn btn-op py-4 text-base" data-value="%">%</button>
+        <button type="button" class="calc-btn btn-op py-4 text-xl" data-value="÷">÷</button>
+
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="7">7</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="8">8</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="9">9</button>
+        <button type="button" class="calc-btn btn-op py-4 text-xl" data-value="×">×</button>
+
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="4">4</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="5">5</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="6">6</button>
+        <button type="button" class="calc-btn btn-op py-4 text-xl" data-value="-">−</button>
+
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="1">1</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="2">2</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="3">3</button>
+        <button type="button" class="calc-btn btn-op py-4 text-xl" data-value="+">+</button>
+
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-action="negate">±</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value="0">0</button>
+        <button type="button" class="calc-btn py-4 text-lg font-mono-calc" data-value=".">.</button>
+        <button type="button" class="calc-btn btn-eq py-4 text-xl" data-action="equals">=</button>
+      </div>
+    </section>
+
+    <!-- Collapsible History Sidebar / Drawer -->
+    <aside
+      id="history-drawer"
+      class="glass-card w-full max-w-md lg:w-80 rounded-3xl p-5 flex flex-col max-h-[540px] lg:max-h-none transition-all duration-300"
+      aria-label="Calculation History"
+    >
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h2 class="text-sm font-semibold tracking-wide text-slate-100">History</h2>
+        </div>
+
+        <button
+          id="clear-history-btn"
+          type="button"
+          class="text-xs font-medium text-rose-300 hover:text-rose-200 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all"
+        >
+          Clear
+        </button>
+      </div>
+
+      <div id="history-list" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 pr-1">
+        <div id="history-empty" class="h-full min-h-[140px] flex flex-col items-center justify-center text-center text-slate-400 text-xs px-4">
+          <svg class="w-8 h-8 mb-2 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <p>No calculations yet.<br />Results will appear here.</p>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400/80 mt-4 pt-3 border-t border-white/10 text-center">
+        Click any history entry to reuse its result
+      </p>
+    </aside>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-4 py-2.5 rounded-full bg-slate-900/90 backdrop-blur-md border border-white/15 text-xs font-medium text-white shadow-xl flex items-center gap-2"
+  >
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">Result copied to clipboard</span>
+  </div>
+
+  <script>
+    (() => {
+      // State
+      let expression = '';
+      let lastResult = '0';
+      let isScientific = false;
+      let isDegrees = true;
+      let isHistoryOpen = true;
+      let justEvaluated = false;
+      let history = [];
+
+      // Elements
+      const exprEl = document.getElementById('display-expression');
+      const resEl = document.getElementById('display-result');
+      const modeStdBtn = document.getElementById('mode-std');
+      const modeSciBtn = document.getElementById('mode-sci');
+      const sciPanel = document.getElementById('scientific-panel');
+      const angleToggle = document.getElementById('angle-toggle');
+      const copyBtn = document.getElementById('copy-btn');
+      const historyToggle = document.getElementById('history-toggle');
+      const historyDrawer = document.getElementById('history-drawer');
+      const historyList = document.getElementById('history-list');
+      const historyEmpty = document.getElementById('history-empty');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      const themeBtns = document.querySelectorAll('[data-theme-btn]');
+
+      // Helper: Show Toast Notification
+      let toastTimer = null;
+      function showToast(message) {
+        toastText.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // Helper: Safe Factorial
+      function factorial(n) {
+        if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n) {
+          throw new Error('Invalid factorial');
+        }
+        if (n > 170) return Infinity;
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      // Safe Mathematical Expression Evaluator (No eval / Function)
+      // Implements Tokenizer -> Shunting-Yard (RPN) -> Stack Evaluator
+      function evaluateExpression(raw) {
+        if (!raw || !raw.trim()) return 0;
+
+        // Normalize visual symbols
+        let str = raw
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/π/g, `(${Math.PI})`)
+          .replace(/(?<![a-zA-Z])e(?![a-zA-Z])/g, `(${Math.E})`);
+
+        // Tokenize
+        const tokens = [];
+        let i = 0;
+        while (i < str.length) {
+          const ch = str[i];
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+          // Number
+          if (/\d|\./.test(ch)) {
+            let num = '';
+            while (i < str.length && /[\d.]/.test(str[i])) {
+              num += str[i++];
+            }
+            if ((num.match(/\./g) || []).length > 1) throw new Error('Bad number');
+            tokens.push({ type: 'num', value: parseFloat(num) });
+            continue;
+          }
+          // Function name
+          if (/[a-zA-Z]/.test(ch)) {
+            let fn = '';
+            while (i < str.length && /[a-zA-Z]/.test(str[i])) {
+              fn += str[i++];
+            }
+            tokens.push({ type: 'fn', value: fn.toLowerCase() });
+            continue;
+          }
+          // Operators & parens
+          if ('+-*/^!%()'.includes(ch)) {
+            if (ch === '(') tokens.push({ type: 'lparen', value: '(' });
+            else if (ch === ')') tokens.push({ type: 'rparen', value: ')' });
+            else {
+              // Detect unary minus
+              const prev = tokens[tokens.length - 1];
+              if (ch === '-' && (!prev || ['op', 'lparen', 'fn'].includes(prev.type))) {
+                tokens.push({ type: 'op', value: 'u-' });
+              } else {
+                tokens.push({ type: 'op', value: ch });
+              }
+            }
+            i++;
+            continue;
+          }
+          throw new Error('Unexpected character');
+        }
+
+        // Insert implicit multiplication (e.g., 2(3), )2, )(, 2sin(30))
+        const expanded = [];
+        for (let t = 0; t < tokens.length; t++) {
+          const curr = tokens[t];
+          if (expanded.length > 0) {
+            const prev = expanded[expanded.length - 1];
+            const prevIsValue = prev.type === 'num' || prev.type === 'rparen' || prev.value === '!' || prev.value === '%';
+            const currStartsValue = curr.type === 'num' || curr.type === 'lparen' || curr.type === 'fn';
+            if (prevIsValue && currStartsValue) {
+              expanded.push({ type: 'op', value: '*' });
+            }
+          }
+          expanded.push(curr);
+        }
+
+        // Precedence & Associativity
+        const prec = { '+': 1, '-': 1, '*': 2, '/': 2, 'u-': 3, '^': 4, '!': 5, '%': 5 };
+        const rightAssoc = { '^': true, 'u-': true };
+
+        // Shunting-yard to RPN
+        const output = [];
+        const ops = [];
+
+        for (const token of expanded) {
+          if (token.type === 'num') {
+            output.push(token);
+          } else if (token.type === 'fn') {
+            ops.push(token);
+          } else if (token.type === 'op') {
+            if (token.value === '!' || token.value === '%') {
+              output.push(token);
+            } else {
+              while (
+                ops.length > 0 &&
+                ops[ops.length - 1].type === 'op' &&
+                ((!rightAssoc[token.value] && prec[ops[ops.length - 1].value] >= prec[token.value]) ||
+                  (rightAssoc[token.value] && prec[ops[ops.length - 1].value] > prec[token.value]))
+              ) {
+                output.push(ops.pop());
+              }
+              ops.push(token);
+            }
+          } else if (token.type === 'lparen') {
+            ops.push(token);
+          } else if (token.type === 'rparen') {
+            while (ops.length > 0 && ops[ops.length - 1].type !== 'lparen') {
+              output.push(ops.pop());
+            }
+            if (ops.length === 0) throw new Error('Mismatched parens');
+            ops.pop();
+            if (ops.length > 0 && ops[ops.length - 1].type === 'fn') {
+              output.push(ops.pop());
+            }
+          }
+        }
+
+        while (ops.length > 0) {
+          const op = ops.pop();
+          if (op.type === 'lparen' || op.type === 'rparen') throw new Error('Mismatched parens');
+          output.push(op);
+        }
+
+        // Evaluate RPN
+        const stack = [];
+        const toRad = (v) => (isDegrees ? (v * Math.PI) / 180 : v);
+
+        for (const token of output) {
+          if (token.type === 'num') {
+            stack.push(token.value);
+          } else if (token.type === 'op') {
+            if (token.value === 'u-') {
+              if (stack.length < 1) throw new Error('Invalid');
+              stack.push(-stack.pop());
+            } else if (token.value === '!') {
+              if (stack.length < 1) throw new Error('Invalid');
+              stack.push(factorial(stack.pop()));
+            } else if (token.value === '%') {
+              if (stack.length < 1) throw new Error('Invalid');
+              stack.push(stack.pop() / 100);
+            } else {
+              if (stack.length < 2) throw new Error('Invalid');
+              const b = stack.pop();
+              const a = stack.pop();
+              if (token.value === '+') stack.push(a + b);
+              else if (token.value === '-') stack.push(a - b);
+              else if (token.value === '*') stack.push(a * b);
+              else if (token.value === '/') {
+                if (b === 0) throw new Error('Divide by 0');
+                stack.push(a / b);
+              } else if (token.value === '^') stack.push(Math.pow(a, b));
+            }
+          } else if (token.type === 'fn') {
+            if (stack.length < 1) throw new Error('Invalid');
+            const a = stack.pop();
+            switch (token.value) {
+              case 'sin': stack.push(Math.sin(toRad(a))); break;
+              case 'cos': stack.push(Math.cos(toRad(a))); break;
+              case 'tan': stack.push(Math.tan(toRad(a))); break;
+              case 'log': stack.push(Math.log10(a)); break;
+              case 'ln': stack.push(Math.log(a)); break;
+              case 'sqrt':
+                if (a < 0) throw new Error('Invalid sqrt');
+                stack.push(Math.sqrt(a));
+                break;
+              default: throw new Error('Unknown function');
+            }
+          }
+        }
+
+        if (stack.length !== 1 || !Number.isFinite(stack[0])) {
+          throw new Error('Math Error');
+        }
+
+        // Clean floating point artifacts (e.g., 0.1 + 0.2)
+        return parseFloat(stack[0].toPrecision(12));
+      }
+
+      // Format result neatly with commas
+      function formatNumber(val) {
+        if (typeof val === 'string') return val;
+        if (!Number.isFinite(val)) return 'Error';
+        const abs = Math.abs(val);
+        if (abs !== 0 && (abs >= 1e12 || abs < 1e-7)) {
+          return val.toExponential(6).replace(/\.?0+e/, 'e');
+        }
+        const parts = String(val).split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+      }
+
+      // Update Display
+      function updateDisplay(showLivePreview = true) {
+        exprEl.textContent = expression || ' ';
+        exprEl.scrollLeft = exprEl.scrollWidth;
+
+        if (!expression) {
+          resEl.textContent = '0';
+          return;
+        }
+
+        if (showLivePreview) {
+          try {
+            // Auto-close open parens for smooth live preview
+            const openCount = (expression.match(/\(/g) || []).length;
+            const closeCount = (expression.match(/\)/g) || []).length;
+            const balanced = expression + ')'.repeat(Math.max(0, openCount - closeCount));
+            const preview = evaluateExpression(balanced);
+            resEl.textContent = formatNumber(preview);
+            lastResult = String(preview);
+          } catch {
+            // Keep previous stable result while typing incomplete expression
+          }
+        }
+        resEl.scrollLeft = resEl.scrollWidth;
+      }
+
+      // Append token to expression
+      function appendValue(val) {
+        if (justEvaluated) {
+          if (/^[+\-×÷^%!]/.test(val)) {
+            expression = lastResult;
+          } else {
+            expression = '';
+          }
+          justEvaluated = false;
+        }
+        expression += val;
+        updateDisplay(true);
+      }
+
+      // Actions
+      function clearAll() {
+        expression = '';
+        lastResult = '0';
+        justEvaluated = false;
+        updateDisplay(false);
+        resEl.textContent = '0';
+      }
+
+      function backspace() {
+        if (justEvaluated) {
+          clearAll();
+          return;
+        }
+        // Remove full function name if present
+        const fnMatch = expression.match(/(sin|cos|tan|log|ln|sqrt)\($/);
+        if (fnMatch) {
+          expression = expression.slice(0, -fnMatch[0].length);
+        } else {
+          expression = expression.slice(0, -1);
+        }
+        updateDisplay(true);
+      }
+
+      function negate() {
+        if (!expression) {
+          expression = '-';
+        } else if (expression.startsWith('-')) {
+          expression = expression.slice(1);
+        } else {
+          expression = `-(` + expression + `)`;
+        }
+        justEvaluated = false;
+        updateDisplay(true);
+      }
+
+      function calculateFinal() {
+        if (!expression.trim()) return;
+        try {
+          const openCount = (expression.match(/\(/g) || []).length;
+          const closeCount = (expression.match(/\)/g) || []).length;
+          const balanced = expression + ')'.repeat(Math.max(0, openCount - closeCount));
+          const val = evaluateExpression(balanced);
+          const formatted = formatNumber(val);
+
+          // Add to history
+          history.unshift({
+            expression: balanced,
+            result: formatted,
+            rawResult: String(val),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          if (history.length > 30) history.pop();
+          renderHistory();
+
+          exprEl.textContent = balanced + ' =';
+          resEl.textContent = formatted;
+          lastResult = String(val);
+          expression = String(val);
+          justEvaluated = true;
+        } catch (err) {
+          resEl.textContent = 'Error';
+          justEvaluated = true;
+        }
+      }
+
+      // Render History List
+      function renderHistory() {
+        historyList.innerHTML = '';
+        if (history.length === 0) {
+          historyList.appendChild(historyEmpty);
+          return;
+        }
+        history.forEach((item) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'w-full text-right p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/15 transition-all group';
+          card.innerHTML = `
+            <div class="text-xs font-mono-calc text-slate-400 truncate group-hover:text-slate-300">${item.expression}</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-[10px] text-slate-500">${item.time}</span>
+              <span class="text-base font-mono-calc font-semibold text-white">${item.result}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            expression = item.rawResult;
+            lastResult = item.rawResult;
+            justEvaluated = false;
+            updateDisplay(true);
+            showToast('Loaded result from history');
+          });
+          historyList.appendChild(card);
+        });
+      }
+
+      // Button Click Delegation
+      document.getElementById('calculator-card').addEventListener('click', (e) => {
+        const btn = e.target.closest('.calc-btn');
+        if (!btn) return;
+        const val = btn.dataset.value;
+        const action = btn.dataset.action;
+
+        if (val !== undefined) appendValue(val);
+        else if (action === 'clear') clearAll();
+        else if (action === 'backspace') backspace();
+        else if (action === 'negate') negate();
+        else if (action === 'equals') calculateFinal();
+      });
+
+      // Mode Toggle
+      function setMode(sci) {
+        isScientific = sci;
+        if (sci) {
+          modeSciBtn.classList.add('bg-white/15', 'text-white');
+          modeSciBtn.classList.remove('text-slate-400');
+          modeStdBtn.classList.remove('bg-white/15', 'text-white');
+          modeStdBtn.classList.add('text-slate-400');
+          sciPanel.classList.remove('collapsed');
+          sciPanel.classList.add('expanded');
+        } else {
+          modeStdBtn.classList.add('bg-white/15', 'text-white');
+          modeStdBtn.classList.remove('text-slate-400');
+          modeSciBtn.classList.remove('bg-white/15', 'text-white');
+          modeSciBtn.classList.add('text-slate-400');
+          sciPanel.classList.remove('expanded');
+          sciPanel.classList.add('collapsed');
+        }
+        modeStdBtn.setAttribute('aria-pressed', String(!sci));
+        modeSciBtn.setAttribute('aria-pressed', String(sci));
+      }
+      modeStdBtn.addEventListener('click', () => setMode(false));
+      modeSciBtn.addEventListener('click', () => setMode(true));
+      setMode(false);
+
+      // Angle Mode Toggle (DEG / RAD)
+      angleToggle.addEventListener('click', () => {
+        isDegrees = !isDegrees;
+        angleToggle.textContent = isDegrees ? 'DEG' : 'RAD';
+        updateDisplay(true);
+        showToast(`Switched to ${isDegrees ? 'Degrees' : 'Radians'}`);
+      });
+
+      // History Toggle
+      historyToggle.addEventListener('click', () => {
+        isHistoryOpen = !isHistoryOpen;
+        historyDrawer.classList.toggle('hidden', !isHistoryOpen);
+      });
+
+      // Clear History
+      clearHistoryBtn.addEventListener('click', () => {
+        history = [];
+        renderHistory();
+        showToast('History cleared');
+      });
+
+      // Theme Switcher
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.themeBtn;
+          document.body.setAttribute('data-theme', theme);
+          themeBtns.forEach((b) => b.classList.toggle('ring-2', b === btn));
+        });
+      });
+
+      // Copy to Clipboard (using execCommand fallback for iframe safety)
+      copyBtn.addEventListener('click', () => {
+        const text = resEl.textContent.replace(/,/g, '');
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied "${text}"`);
+        } catch {
+          showToast('Unable to copy');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // Keyboard Support
+      window.addEventListener('keydown', (e) => {
+        const key = e.key;
+        if (/^[0-9.]$/.test(key)) {
+          appendValue(key);
+        } else if (key === '+') {
+          appendValue('+');
+        } else if (key === '-') {
+          appendValue('-');
+        } else if (key === '*') {
+          appendValue('×');
+        } else if (key === '/') {
+          e.preventDefault();
+          appendValue('÷');
+        } else if (key === '(' || key === ')' || key === '^' || key === '%' || key === '!') {
+          appendValue(key);
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          calculateFinal();
+        } else if (key === 'Backspace') {
+          backspace();
+        } else if (key === 'Escape') {
+          clearAll();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

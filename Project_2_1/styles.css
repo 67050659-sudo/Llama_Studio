@@ -1,0 +1,942 @@
+/* ==========================================================================
+   MEME-ULATOR 9000 — 2010-2015 Internet Meme Calculator Stylesheet
+   ========================================================================== */
+
+:root,
+[data-theme="doge"] {
+  --font-main: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive, sans-serif;
+  --font-impact: Impact, "Arial Black", "Haettenschweiler", sans-serif;
+  --font-mono: "Comic Sans MS", "Courier New", monospace;
+
+  --bg-page: #f6e7c1;
+  --chassis-bg: #fff8e6;
+  --chassis-border: #1a1a1a;
+  --chassis-shadow: 8px 8px 0 #1a1a1a;
+
+  --display-bg: #fffdf5;
+  --display-text: #1a1a1a;
+  --display-sub: #c2410c;
+  --display-preview: #0284c7;
+
+  --banner-bg: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b4f2a;
+
+  --accent: #f59e0b;
+  --accent-text: #1a1a1a;
+
+  --key-num-bg: #ffffff;
+  --key-num-text: #1a1a1a;
+  --key-util-bg: #fde68a;
+  --key-util-text: #78350f;
+  --key-op-bg: #38bdf8;
+  --key-op-text: #0c1929;
+  --key-sci-bg: #fed7aa;
+  --key-sci-text: #7c2d12;
+  --key-eq-bg: #ec4899;
+  --key-eq-text: #ffffff;
+
+  --panel-bg: #fff8e6;
+}
+
+/* MLG 2014 Theme (Mountain Dew + Doritos + Illuminati) */
+[data-theme="mlg"] {
+  --font-main: Impact, "Arial Black", sans-serif;
+  --font-impact: Impact, "Arial Black", sans-serif;
+  --font-mono: "Courier New", Consolas, monospace;
+
+  --bg-page: #070b07;
+  --chassis-bg: #101810;
+  --chassis-border: #39ff14;
+  --chassis-shadow: 0 0 28px rgba(57, 255, 20, 0.35), 8px 8px 0 #ff6a00;
+
+  --display-bg: #040804;
+  --display-text: #39ff14;
+  --display-sub: #ff8c00;
+  --display-preview: #00f0ff;
+
+  --banner-bg: linear-gradient(90deg, #111 0%, #1c3b12 50%, #111 100%);
+
+  --text-primary: #39ff14;
+  --text-secondary: #a3e635;
+
+  --accent: #39ff14;
+  --accent-text: #050a05;
+
+  --key-num-bg: #182218;
+  --key-num-text: #39ff14;
+  --key-util-bg: #2a1808;
+  --key-util-text: #ff8c00;
+  --key-op-bg: #ff6a00;
+  --key-op-text: #ffffff;
+  --key-sci-bg: #132026;
+  --key-sci-text: #00f0ff;
+  --key-eq-bg: #39ff14;
+  --key-eq-text: #050a05;
+
+  --panel-bg: #101810;
+}
+
+/* Nyan Cat 2011 Theme */
+[data-theme="nyan"] {
+  --font-main: "Courier New", "Comic Sans MS", monospace;
+  --font-impact: Impact, "Arial Black", sans-serif;
+  --font-mono: "Courier New", Consolas, monospace;
+
+  --bg-page: #0f4d8f;
+  --chassis-bg: #183a6e;
+  --chassis-border: #ff77c8;
+  --chassis-shadow: 0 0 0 4px #ff0000, 0 0 0 8px #ff9900, 0 0 0 12px #ffff00, 0 0 0 16px #33ff00, 0 0 0 20px #0099ff, 12px 12px 0 18px rgba(0, 0, 0, 0.35);
+
+  --display-bg: #082347;
+  --display-text: #ffffff;
+  --display-sub: #ff99dd;
+  --display-preview: #ffff66;
+
+  --banner-bg: linear-gradient(90deg, #ff2a2a, #ff9900, #ffee00, #33cc33, #0099ff, #9933ff);
+
+  --text-primary: #ffffff;
+  --text-secondary: #bae6fd;
+
+  --accent: #ff77c8;
+  --accent-text: #1b0a18;
+
+  --key-num-bg: #ff99cc;
+  --key-num-text: #2a0a1e;
+  --key-util-bg: #ffee55;
+  --key-util-text: #3b2a00;
+  --key-op-bg: #38bdf8;
+  --key-op-text: #06213d;
+  --key-sci-bg: #a78bfa;
+  --key-sci-text: #1e1038;
+  --key-eq-bg: #4ade80;
+  --key-eq-text: #052e16;
+
+  --panel-bg: #183a6e;
+}
+
+/* Rage Comic 2010 Theme (MS Paint Classic) */
+[data-theme="rage"] {
+  --font-main: "Comic Sans MS", Arial, sans-serif;
+  --font-impact: Impact, "Arial Black", sans-serif;
+  --font-mono: "Courier New", monospace;
+
+  --bg-page: #e5e5e5;
+  --chassis-bg: #ffffff;
+  --chassis-border: #000000;
+  --chassis-shadow: 10px 10px 0 #000000;
+
+  --display-bg: #ffffff;
+  --display-text: #000000;
+  --display-sub: #dc2626;
+  --display-preview: #2563eb;
+
+  --banner-bg: #111111;
+
+  --text-primary: #000000;
+  --text-secondary: #333333;
+
+  --accent: #dc2626;
+  --accent-text: #ffffff;
+
+  --key-num-bg: #ffffff;
+  --key-num-text: #000000;
+  --key-util-bg: #e5e7eb;
+  --key-util-text: #000000;
+  --key-op-bg: #dbeafe;
+  --key-op-text: #1d4ed8;
+  --key-sci-bg: #f3f4f6;
+  --key-sci-text: #111111;
+  --key-eq-bg: #dc2626;
+  --key-eq-text: #ffffff;
+
+  --panel-bg: #ffffff;
+}
+
+/* ==========================================================================
+   Base Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-main);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease;
+}
+
+/* ==========================================================================
+   Background Meme Decorations
+   ========================================================================== */
+
+.meme-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Doge floating words — visible in Doge theme */
+.doge-words {
+  display: none;
+}
+
+[data-theme="doge"] .doge-words {
+  display: block;
+}
+
+.dw {
+  position: absolute;
+  font-family: "Comic Sans MS", cursive, sans-serif;
+  font-weight: 700;
+  font-size: 1.8rem;
+  opacity: 0.72;
+  user-select: none;
+  animation: dogeFloat 5s ease-in-out infinite alternate;
+}
+
+.dw-1 { top: 8%; left: 7%; color: #ec4899; transform: rotate(-12deg); font-size: 2.4rem; }
+.dw-2 { top: 18%; right: 9%; color: #0284c7; transform: rotate(9deg); animation-delay: -1s; }
+.dw-3 { bottom: 16%; left: 6%; color: #16a34a; transform: rotate(7deg); animation-delay: -2s; }
+.dw-4 { bottom: 10%; right: 11%; color: #9333ea; transform: rotate(-8deg); animation-delay: -3s; }
+.dw-5 { top: 52%; left: 4%; color: #ea580c; transform: rotate(-14deg); font-size: 1.5rem; }
+.dw-6 { top: 44%; right: 5%; color: #e11d48; transform: rotate(15deg); font-size: 2.1rem; }
+.dw-7 { bottom: 32%; right: 18%; color: #0d9488; transform: rotate(-5deg); font-size: 1.4rem; }
+
+@keyframes dogeFloat {
+  0% { transform: translateY(0) rotate(-6deg); }
+  100% { transform: translateY(-12px) rotate(6deg); }
+}
+
+/* Nyan stars — visible in Nyan theme */
+.nyan-stars {
+  display: none;
+}
+
+[data-theme="nyan"] .nyan-stars {
+  display: block;
+}
+
+.star {
+  position: absolute;
+  color: #ffffff;
+  font-size: 1.8rem;
+  animation: twinkle 1.6s steps(2, end) infinite;
+}
+
+.s1 { top: 10%; left: 10%; }
+.s2 { top: 22%; right: 14%; animation-delay: 0.4s; color: #ffff66; }
+.s3 { top: 68%; left: 8%; animation-delay: 0.8s; color: #ff99dd; }
+.s4 { bottom: 14%; right: 10%; animation-delay: 1.1s; }
+.s5 { top: 45%; left: 15%; animation-delay: 0.6s; color: #66ffff; }
+.s6 { bottom: 28%; left: 84%; animation-delay: 0.2s; color: #ffff66; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.7); }
+}
+
+/* MLG Illuminati watermark */
+.illuminati-bg {
+  display: none;
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.35;
+  animation: spinSlow 24s linear infinite;
+}
+
+[data-theme="mlg"] .illuminati-bg {
+  display: block;
+}
+
+@keyframes spinSlow {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Particle / Hitmarker FX Layer */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+
+.hitmarker {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%) scale(0.7);
+  animation: hitPop 0.28s ease-out forwards;
+}
+
+.hitmarker::before,
+.hitmarker::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 3px;
+  background: #ffffff;
+  box-shadow: 0 0 6px #ff0000, 0 0 2px #000;
+}
+
+.hitmarker::before { transform: translate(-50%, -50%) rotate(45deg); }
+.hitmarker::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+@keyframes hitPop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
+}
+
+.meme-particle {
+  position: fixed;
+  font-family: Impact, "Comic Sans MS", sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #ffffff;
+  text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+  white-space: nowrap;
+  animation: particleFly 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes particleFly {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.8) rotate(var(--rot, 0deg)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -120px) scale(1.25) rotate(var(--rot, 0deg)); }
+}
+
+/* ==========================================================================
+   Layout & Chassis
+   ========================================================================== */
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1120px;
+}
+
+.calc-chassis {
+  width: 100%;
+  max-width: 430px;
+  background: var(--chassis-bg);
+  border: 4px solid var(--chassis-border);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--chassis-shadow);
+  transition: max-width 0.28s ease;
+}
+
+.calc-chassis.scientific-mode {
+  max-width: 740px;
+}
+
+.calc-chassis.shake {
+  animation: memeShake 0.42s linear;
+}
+
+@keyframes memeShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-8px, -4px) rotate(-1.5deg); }
+  30% { transform: translate(8px, 4px) rotate(1.5deg); }
+  45% { transform: translate(-7px, 3px) rotate(-1.2deg); }
+  60% { transform: translate(7px, -3px) rotate(1.2deg); }
+  75% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+}
+
+/* Header */
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mascot-svg {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.brand:hover .mascot-svg {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brand-title {
+  font-family: var(--font-impact);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.brand-num {
+  color: var(--accent);
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meme-pill-btn {
+  border: 2.5px solid var(--chassis-border);
+  background: var(--key-util-bg);
+  color: var(--key-util-text);
+  font-family: var(--font-main);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--chassis-border);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.meme-pill-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--chassis-border);
+}
+
+.meme-pill-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Toolbar */
+.meme-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.theme-tabs,
+.mode-toggles {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.theme-tab,
+.mini-toggle {
+  border: 2px solid var(--chassis-border);
+  background: var(--key-num-bg);
+  color: var(--key-num-text);
+  font-family: var(--font-main);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.theme-tab:hover,
+.mini-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.theme-tab.active,
+.mini-toggle.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 2px 2px 0 var(--chassis-border);
+}
+
+/* ==========================================================================
+   Advice Animal Reaction Banner (Classic Impact TOP / BOTTOM TEXT)
+   ========================================================================== */
+
+.meme-banner {
+  background: var(--banner-bg);
+  border: 3px solid var(--chassis-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  text-align: center;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.impact-text {
+  font-family: Impact, "Arial Black", sans-serif;
+  text-transform: uppercase;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow:
+    -2px -2px 0 #000,
+     2px -2px 0 #000,
+    -2px  2px 0 #000,
+     2px  2px 0 #000,
+     0px  2px 0 #000,
+     2px  0px 0 #000,
+    -2px  0px 0 #000,
+     0px -2px 0 #000;
+}
+
+.top-text {
+  font-size: 0.92rem;
+}
+
+.bottom-text {
+  font-size: 1.02rem;
+}
+
+/* ==========================================================================
+   Display Screen + Deal With It Sunglasses
+   ========================================================================== */
+
+.display-bezel {
+  position: relative;
+  border: 3.5px solid var(--chassis-border);
+  border-radius: 12px;
+  background: var(--display-bg);
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.14);
+}
+
+.dwi-glasses {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  width: 118px;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+  transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 3px 0 rgba(255, 255, 255, 0.6));
+}
+
+.dwi-glasses.drop {
+  top: 26px;
+}
+
+.display-screen {
+  padding: 10px 14px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.display-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.expression-line {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--display-sub);
+  text-align: right;
+  flex: 1;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.expression-line::-webkit-scrollbar {
+  display: none;
+}
+
+.display-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.swag-btn {
+  border: 2px solid var(--chassis-border);
+  background: var(--key-num-bg);
+  border-radius: 6px;
+  padding: 2px 5px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.swag-btn:active {
+  transform: scale(0.92);
+}
+
+.main-output {
+  font-family: var(--font-mono);
+  font-size: 2.35rem;
+  font-weight: 800;
+  text-align: right;
+  color: var(--display-text);
+  line-height: 1.15;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+
+.main-output::-webkit-scrollbar {
+  display: none;
+}
+
+.main-output.size-md { font-size: 1.85rem; }
+.main-output.size-sm { font-size: 1.4rem; }
+.main-output.size-xs { font-size: 1.1rem; }
+.main-output.is-error { color: #ef4444; }
+
+.live-preview-row {
+  min-height: 18px;
+  text-align: right;
+}
+
+.live-preview {
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--display-preview);
+}
+
+/* ==========================================================================
+   Memory Strip
+   ========================================================================== */
+
+.memory-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mem-key {
+  border: 2px solid var(--chassis-border);
+  background: var(--key-sci-bg);
+  color: var(--key-sci-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 5px 0;
+  border-radius: 7px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--chassis-border);
+}
+
+.mem-key:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Keypad Grids
+   ========================================================================== */
+
+.keypad-container {
+  display: flex;
+  gap: 12px;
+}
+
+.sci-grid {
+  display: none;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  flex: 1.15;
+}
+
+.calc-chassis.scientific-mode .sci-grid {
+  display: grid;
+}
+
+.std-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  flex: 1;
+}
+
+.key {
+  height: 54px;
+  border: 3px solid var(--chassis-border);
+  border-radius: 11px;
+  font-family: var(--font-main);
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 4px 0 var(--chassis-border);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.key:active,
+.key.pressed {
+  transform: translate(3px, 4px);
+  box-shadow: 0 0 0 var(--chassis-border);
+}
+
+.key-num {
+  background: var(--key-num-bg);
+  color: var(--key-num-text);
+}
+
+.key-zero {
+  grid-column: span 2;
+}
+
+.key-util {
+  background: var(--key-util-bg);
+  color: var(--key-util-text);
+  font-size: 0.92rem;
+}
+
+.key-op {
+  background: var(--key-op-bg);
+  color: var(--key-op-text);
+  font-size: 1.45rem;
+}
+
+.key-sci {
+  background: var(--key-sci-bg);
+  color: var(--key-sci-text);
+  font-size: 0.8rem;
+}
+
+.key-sci.active-toggle {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.key-eq {
+  background: var(--key-eq-bg);
+  color: var(--key-eq-text);
+  font-size: 1.55rem;
+}
+
+/* Footer */
+.calc-footer {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.calc-footer code {
+  background: var(--key-util-bg);
+  color: var(--key-util-text);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1.5px solid var(--chassis-border);
+}
+
+/* ==========================================================================
+   Meme History Log
+   ========================================================================== */
+
+.history-panel {
+  display: none;
+  width: 290px;
+  background: var(--panel-bg);
+  border: 4px solid var(--chassis-border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--chassis-shadow);
+  flex-direction: column;
+  max-height: 600px;
+}
+
+.history-panel.open {
+  display: flex;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 3px solid var(--chassis-border);
+}
+
+.history-header h2 {
+  margin: 0;
+  font-family: var(--font-impact);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+.clear-log-btn {
+  border: 2px solid var(--chassis-border);
+  background: #ef4444;
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 28px 8px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.history-item {
+  width: 100%;
+  text-align: right;
+  background: var(--key-num-bg);
+  color: var(--key-num-text);
+  border: 2.5px solid var(--chassis-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--chassis-border);
+}
+
+.history-item:hover {
+  transform: translate(-1px, -1px);
+}
+
+.history-expr {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--display-sub);
+}
+
+.history-res {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.history-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--display-preview);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #111111;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  font-family: Impact, "Arial Black", sans-serif;
+  letter-spacing: 0.05em;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+  border-radius: 99px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 1000;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  .app-shell {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .history-panel.open {
+    width: 100%;
+    max-width: 430px;
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 680px) {
+  .calc-chassis.scientific-mode {
+    max-width: 430px;
+  }
+
+  .calc-chassis.scientific-mode .keypad-container {
+    flex-direction: column;
+  }
+
+  .key-sci {
+    height: 44px;
+  }
+}
