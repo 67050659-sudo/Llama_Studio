@@ -1,0 +1,65 @@
+LocalRig (Sprint 1.2) — Architecture & Improvement Solutions
+============================================================
+
+1. Frequently Updated Data for Parts and AI Models Database
+-----------------------------------------------------------
+Problem:
+  Hardcoding models and PC parts in data.js requires manual edits whenever
+  new models release or GPU/RAM prices shift.
+
+Solution:
+  - Decouple Data into JSON:
+    Store catalog data in models.json and parts.json (with a lastUpdated
+    timestamp and source metadata), loaded via fetch() with localStorage
+    caching and a fallback to bundled data.js if offline.
+  - Automated Scheduled Sync (GitHub Actions / Cron Job):
+    * AI Models: Poll the Hugging Face Hub API (huggingface.co/api/models)
+      and Ollama Library metadata weekly to fetch new open-weight models,
+      parameter counts, quantization sizes, and download links.
+    * PC Parts & Pricing: Pull GPU/CPU/RAM pricing from structured retail
+      feeds (e.g., PCPartPicker-style datasets, Keepa/Amazon Product API, or
+      regional retailer APIs) into parts.json.
+  - Validation & PR Workflow:
+    Run a schema check on the fetched JSON before committing or opening a
+    pull request so bad data never breaks the UI.
+
+
+2. Roles Within the System Boundary (Other Than User)
+-----------------------------------------------------
+In addition to the End User (who plans a PC or checks their existing rig):
+
+  - Catalog / Data Maintainer (Admin):
+    Reviews automated model/parts updates, curates default "Recommended"
+    (pick) models per task, flags server-only or cloud-only models, and
+    approves pricing overrides.
+  - Hardware Verifier / Contributor:
+    Community members or testers who submit real-world benchmark reports
+    (tokens/sec, peak VRAM usage, quantization, backend) for specific
+    GPU + model combinations.
+  - Automated Sync Service (System Actor):
+    Scheduled background job that fetches new model weights/sizes and part
+    prices, validates the JSON schema, and updates the catalog.
+
+
+3. Verifying What Model Works on Which Rigs
+-------------------------------------------
+Problem:
+  Purely estimating compatibility from model VRAM vs. GPU VRAM can miss
+  KV-cache growth, framework overhead, or RAM-offload behavior.
+
+Solution — 3-Tier Compatibility & Verification System:
+  1. Verified (Tested):
+     Backed by real benchmark reports stored in models.json ("benchmarks"
+     array), keyed by (modelId, gpu, quantization, contextLength).
+     Displays actual measured tokens/sec, peak VRAM, and report count.
+  2. Estimated (Formula):
+     Calculated from model weight size + KV-cache overhead (for context
+     length) + ~1–2 GB runtime overhead when no verified report exists.
+  3. Offload / Incompatible:
+     Explicitly warns when a model spills into system RAM (distinguishing
+     MoE models that degrade gracefully from diffusion models that stall).
+
+  - "Report My Result" Flow:
+    Allow users in "Check My PC" to submit their actual pass/fail status,
+    tokens/sec, and backend (ollama, llama.cpp, vllm, comfyui) to grow
+    the verified compatibility matrix over time.

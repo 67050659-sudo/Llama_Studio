@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalRig Studio — Hardware &amp; Local AI Planner</title>
+  <meta name="description" content="Pick what you want to do with AI, choose local models, and get the PC you need with an estimated price.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <a class="brand" href="./">
+        <svg class="brand-mark" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <rect x="9.5" y="9.5" width="9" height="9" rx="2" fill="#ff6a00"/>
+        </svg>
+        <div>
+          <span class="brand-name">LocalRig</span>
+          <span class="brand-sub">AI Hardware Studio</span>
+        </div>
+      </a>
+
+      <nav class="nav-modes" role="tablist" aria-label="Workspace modes">
+        <button class="nav-btn mode" role="tab" id="tab-plan" aria-controls="plan" aria-selected="true" data-mode="plan">
+          <span class="nav-kicker">01</span>
+          <span>Build Planner</span>
+        </button>
+        <button class="nav-btn mode" role="tab" id="tab-check" aria-controls="check" aria-selected="false" data-mode="check">
+          <span class="nav-kicker">02</span>
+          <span>Check My PC</span>
+        </button>
+        <button class="nav-btn mode" role="tab" id="tab-why" aria-controls="why" aria-selected="false" data-mode="why">
+          <span class="nav-kicker">03</span>
+          <span>Why Local AI?</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="freshness" id="catalogFreshness" title="Data sync status">Catalog: Dec 2026</span>
+        <div class="sidebar-controls">
+          <select id="themeSel" class="ctrl-sel" aria-label="UI Style">
+            <option value="default" selected>Style: Studio Dark</option>
+            <option value="light">Style: Minimal Light</option>
+            <option value="cyber">Style: Cyber Terminal</option>
+            <option value="editorial">Style: Warm Editorial</option>
+          </select>
+          <select id="currencySel" class="ctrl-sel" aria-label="Currency">
+            <option value="EUR" selected>EUR (€)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- Mode 1: Build Planner -->
+      <section id="plan" class="mode-panel" role="tabpanel" aria-labelledby="tab-plan">
+        <header class="ws-head">
+          <div>
+            <h1>Plan your local AI rig</h1>
+            <p>Select workloads, pick models, and see your hardware &amp; budget update live.</p>
+          </div>
+          <ol class="stepper" aria-label="Progress">
+            <li data-step="1" class="active"><span class="coin">1</span><span class="step-label">Workloads</span></li>
+            <li data-step="2"><span class="coin">2</span><span class="step-label">Models</span></li>
+            <li data-step="3"><span class="coin">3</span><span class="step-label">Rig &amp; Price</span></li>
+          </ol>
+        </header>
+
+        <div class="step-panel" data-panel="1">
+          <div class="section-bar">
+            <h2>1. What do you want to do?</h2>
+            <span class="sub-info">What is a local model? <button class="info" data-info="local"></button></span>
+          </div>
+          <div class="preset-bar" id="presetBar" aria-label="Quick start presets"></div>
+          <div class="task-grid" id="taskGrid"></div>
+          <div class="actions">
+            <button class="btn primary" id="toStep2" disabled>Continue to Models &rarr;</button>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="2" hidden>
+          <div class="section-bar">
+            <h2>2. Choose your models</h2>
+            <div class="legend" aria-label="What the labels mean">
+              <span><span class="chip">VRAM</span> memory <button class="info" data-info="vram"></button></span>
+              <span><span class="chip">download</span> disk <button class="info" data-info="download"></button></span>
+              <span><span class="chip">MoE</span> RAM-friendly <button class="info" data-info="moe"></button></span>
+            </div>
+          </div>
+          <div class="filter-bar" id="modelFilterBar">
+            <input type="search" id="modelSearch" placeholder="Search models (e.g. Qwen, Gemma, FLUX)..." aria-label="Search models">
+            <label class="vram-filter">Max VRAM: <strong id="maxVramVal">All</strong>
+              <input type="range" id="maxVramRange" min="4" max="160" step="4" value="160">
+            </label>
+          </div>
+          <div id="modelGroups"></div>
+          <label class="switch">
+            <input type="checkbox" id="together">
+            <span class="track" aria-hidden="true"><span class="knob"></span></span>
+            <span>Run all selected models simultaneously <small>(otherwise one at a time)</small></span>
+            <button class="info" data-info="together"></button>
+          </label>
+          <div class="actions">
+            <button class="btn ghost" data-back="1">&larr; Back</button>
+            <button class="btn primary" id="toStep3">Calculate Rig &amp; Price &rarr;</button>
+          </div>
+        </div>
+
+        <div class="step-panel" data-panel="3" hidden>
+          <div id="result"></div>
+          <div class="actions">
+            <button class="btn ghost" data-back="2">&larr; Change models</button>
+            <button class="btn ghost" id="copyBuild">Copy parts list</button>
+            <button class="btn ghost" id="shareBuild">Copy share link</button>
+            <button class="btn ghost" id="restart">Start over</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode 2: Check My PC -->
+      <section id="check" class="mode-panel" role="tabpanel" aria-labelledby="tab-check" hidden>
+        <header class="ws-head">
+          <div>
+            <h1>Check your existing PC</h1>
+            <p>Enter your GPU or unified memory to see which local models will run.</p>
+          </div>
+        </header>
+        <div class="check-form card">
+          <div class="seg" role="group" aria-label="Type of computer">
+            <button data-type="gpu" aria-pressed="true">PC with graphics card</button>
+            <button data-type="unified" aria-pressed="false">Mac or unified memory</button>
+          </div>
+          <div class="fields" id="gpuFields">
+            <div class="field">
+              <span class="flabel"><label for="gpuSel">Graphics card</label> <button class="info" data-info="gpu"></button></span>
+              <select id="gpuSel"></select>
+            </div>
+            <div class="field">
+              <span class="flabel"><label for="vramIn">Graphics memory (VRAM)</label> <button class="info" data-info="vram"></button></span>
+              <span class="with-unit"><input id="vramIn" type="number" min="0" max="192" step="1" value="12"><em>GB</em></span>
+            </div>
+            <div class="field">
+              <span class="flabel"><label for="ramSel">System memory (RAM)</label> <button class="info" data-info="ramfield"></button></span>
+              <select id="ramSel">
+                <option value="8">8 GB</option>
+                <option value="16">16 GB</option>
+                <option value="32" selected>32 GB</option>
+                <option value="64">64 GB</option>
+                <option value="96">96 GB</option>
+                <option value="128">128 GB</option>
+                <option value="192">192 GB</option>
+              </select>
+            </div>
+          </div>
+          <div class="fields" id="uniFields" hidden>
+            <div class="field">
+              <span class="flabel"><label for="uniSel">Unified memory</label> <button class="info" data-info="unified"></button></span>
+              <select id="uniSel">
+                <option value="8">8 GB</option>
+                <option value="16">16 GB</option>
+                <option value="24">24 GB</option>
+                <option value="32">32 GB</option>
+                <option value="36">36 GB</option>
+                <option value="48">48 GB</option>
+                <option value="64" selected>64 GB</option>
+                <option value="96">96 GB</option>
+                <option value="128">128 GB</option>
+                <option value="192">192 GB</option>
+                <option value="256">256 GB</option>
+                <option value="512">512 GB</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="checkResult"></div>
+      </section>
+
+      <!-- Mode 3: Why Local AI -->
+      <section id="why" class="mode-panel" role="tabpanel" aria-labelledby="tab-why" hidden>
+        <header class="ws-head">
+          <div>
+            <h1>Why run AI on your own PC?</h1>
+            <p>Five reasons to run locally, and one honest catch.</p>
+          </div>
+        </header>
+        <div class="reason-grid">
+          <article class="reason card"><span class="num">1</span><h3>Total Privacy</h3><p>Your prompts, code, and documents never leave your machine.</p></article>
+          <article class="reason card"><span class="num">2</span><h3>Zero Monthly Fees</h3><p>No per-token bills or subscription tiers—use as much as you want.</p></article>
+          <article class="reason card"><span class="num">3</span><h3>Works Offline</h3><p>Run models on flights, trains, or anywhere without internet.</p></article>
+          <article class="reason card"><span class="num">4</span><h3>No Censorship or Limits</h3><p>Pick any open-weight model and customize it to your workflow.</p></article>
+          <article class="reason card"><span class="num">5</span><h3>Upfront Hardware Cost</h3><p>The catch: you pay for the GPU upfront, and very large models still need cloud-class hardware.</p></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="infoPop" class="info-pop" role="dialog" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

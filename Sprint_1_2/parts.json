@@ -1,0 +1,14 @@
+{
+  "lastUpdated": "2026-12-21T06:20:00Z",
+  "source": "LocalRig Parts Feed (EU/US/UK retail index)",
+  "currencies": {
+    "EUR": { "symbol": "€", "rate": 1,    "locale": "en-IE" },
+    "USD": { "symbol": "$", "rate": 1.08, "locale": "en-US" },
+    "GBP": { "symbol": "£", "rate": 0.85, "locale": "en-GB" }
+  },
+  "presets": [
+    { "id": "budget-code", "name": "Budget Coding Rig",   "desc": "Chat + Coding on a 12–16 GB card", "tasks": ["chat", "code"] },
+    { "id": "creator",     "name": "Creator Studio",      "desc": "Images + Video + Voice",           "tasks": ["image", "video", "tts"] },
+    { "id": "all-round",   "name": "Private Assistant",   "desc": "Chat, Vision & Speech-to-Text",    "tasks": ["chat", "vision", "stt"] }
+  ]
+}
