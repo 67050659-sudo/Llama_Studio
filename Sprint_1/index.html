@@ -14,7 +14,38 @@
       <span>LocalRig</span>
     </a>
     <span class="tagline">Your AI. Your PC.</span>
+    <div id="authBar" style="display:flex;align-items:center;gap:10px;margin-left:auto">
+      <select id="currencySel" aria-label="Currency" style="padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:inherit;font-size:12.5px;cursor:pointer">
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="INR">INR (₹)</option>
+        <option value="SGD">SGD (S$)</option>
+        <option value="AUD">AUD (A$)</option>
+        <option value="JPY">JPY (¥)</option>
+        <option value="THB">THB (฿)</option>
+      </select>
+      <button type="button" id="openAuthBtn" class="btn ghost" style="padding:6px 14px;font-size:13px">Sign in</button>
+      <div id="userBadge" hidden style="display:flex;align-items:center;gap:8px;font-size:13px">
+        <span id="userName"></span>
+        <button type="button" id="signOutBtn" class="btn ghost" style="padding:4px 10px;font-size:12px">Sign out</button>
+      </div>
+    </div>
   </header>
+  <dialog id="authModal" style="border:1px solid rgba(255,255,255,0.18);border-radius:14px;background:#141824;color:#eef2f7;padding:22px;max-width:340px;width:90%">
+    <form id="authForm" method="dialog" style="display:flex;flex-direction:column;gap:10px">
+      <h3 id="authTitle" style="margin:0 0 4px">Sign in (AWS Cognito)</h3>
+      <input id="authEmail" type="email" placeholder="Email" required style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0f17;color:#fff">
+      <input id="authPass" type="password" placeholder="Password (min 8 chars)" required style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0f17;color:#fff">
+      <input id="authCode" type="text" placeholder="Verification code from email" hidden style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0f17;color:#fff">
+      <div id="authMsg" style="font-size:12px;color:#fbbf24"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <button type="submit" id="authSubmit" class="btn primary" style="flex:1">Sign in</button>
+        <button type="button" id="authToggle" class="btn ghost">Create account</button>
+        <button type="button" id="authClose" class="btn ghost">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <main>
     <section class="hero">
@@ -201,10 +232,6 @@
       </div>
     </section>
   </main>
-
-  <footer class="foot">
-    <p>Estimates as of December 2026. Memory needs assume 4-bit text models with an 8K context and fp8 image and video models. Prices vary a lot, especially for memory and SSDs; always check current prices before you buy. Shop links are plain searches; LocalRig earns nothing from them.</p>
-  </footer>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

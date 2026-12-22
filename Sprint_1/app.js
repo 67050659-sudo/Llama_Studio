@@ -3,13 +3,61 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const money = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  const eur = v => money.format(v);
+  const CURRENCIES = {
+    USD: { rate: 1.08, locale: 'en-US' },
+    EUR: { rate: 1.00, locale: 'en-IE' },
+    GBP: { rate: 0.85, locale: 'en-GB' },
+    INR: { rate: 90.0, locale: 'en-IN' },
+    SGD: { rate: 1.45, locale: 'en-SG' },
+    AUD: { rate: 1.65, locale: 'en-AU' },
+    JPY: { rate: 165,  locale: 'ja-JP' },
+    THB: { rate: 37.0, locale: 'th-TH' },
+  };
+  const detectCurrency = () => {
+    const saved = localStorage.getItem('localrig_currency');
+    if (saved && CURRENCIES[saved]) return saved;
+    const lang = (navigator.language || 'en-US').toLowerCase();
+    if (lang.endsWith('-gb') || lang.endsWith('-uk')) return 'GBP';
+    if (lang.endsWith('-in')) return 'INR';
+    if (lang.endsWith('-sg')) return 'SGD';
+    if (lang.endsWith('-au')) return 'AUD';
+    if (lang.startsWith('ja')) return 'JPY';
+    if (lang.startsWith('th') || lang.endsWith('-th')) return 'THB';
+    if (lang.startsWith('de') || lang.startsWith('fr') || lang.startsWith('es') || lang.startsWith('it') || lang.startsWith('nl') || lang.endsWith('-eu')) return 'EUR';
+    return 'USD';
+  };
+  let activeCurrency = detectCurrency();
+  const eur = v => {
+    const cfg = CURRENCIES[activeCurrency] || CURRENCIES.USD;
+    return new Intl.NumberFormat(cfg.locale, { style: 'currency', currency: activeCurrency, maximumFractionDigits: 0 }).format(v * cfg.rate);
+  };
   const round10 = v => Math.round(v / 10) * 10;
   const gb = v => (Number.isInteger(v) || v >= 10 ? Math.round(v) : v.toFixed(1)) + ' GB';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const geizhals = q => 'https://geizhals.de/?fs=' + encodeURIComponent(q);
-  const amazon = q => 'https://www.amazon.de/s?k=' + encodeURIComponent(q);
+  const REGION_LINKS = (() => {
+    const lang = (navigator.language || 'en-US').toLowerCase();
+    if (lang.startsWith('de') || lang.endsWith('-de') || lang.endsWith('-at')) {
+      return { amazon: 'https://www.amazon.de/s?k=', parts: 'https://geizhals.de/?fs=' };
+    }
+    if (lang.endsWith('-gb') || lang.endsWith('-uk')) {
+      return { amazon: 'https://www.amazon.co.uk/s?k=', parts: 'https://uk.pcpartpicker.com/search/?q=' };
+    }
+    if (lang.endsWith('-in')) {
+      return { amazon: 'https://www.amazon.in/s?k=', parts: 'https://pcpricetracker.in/search?q=' };
+    }
+    if (lang.endsWith('-sg')) {
+      return { amazon: 'https://www.amazon.sg/s?k=', parts: 'https://pcpartpicker.com/search/?q=' };
+    }
+    if (lang.endsWith('-au')) {
+      return { amazon: 'https://www.amazon.com.au/s?k=', parts: 'https://au.pcpartpicker.com/search/?q=' };
+    }
+    if (lang.startsWith('ja')) {
+      return { amazon: 'https://www.amazon.co.jp/s?k=', parts: 'https://kakaku.com/search_results/' };
+    }
+    return { amazon: 'https://www.amazon.com/s?k=', parts: 'https://pcpartpicker.com/search/?q=' };
+  })();
+  const geizhals = q => REGION_LINKS.parts + encodeURIComponent(q);
+  const amazon = q => REGION_LINKS.amazon + encodeURIComponent(q);
   const RAM_STEPS = [32, 64, 96, 128, 192, 256];
 
   const ICONS = {
@@ -600,4 +648,154 @@
   renderTasks();
   initCheck();
   initPC();
+})();
+
+/* ---------- Amazon Cognito Auth (ap-south-1) ---------- */
+(() => {
+  const COGNITO_URL = 'https://cognito-idp.ap-south-1.amazonaws.com/';
+  const CLIENT_ID = '709a68vc1eva6fi8i7j9g62o17';
+  const STORAGE_KEY = 'localrig_cognito_user';
+
+  let mode = 'signin'; // 'signin' | 'signup' | 'confirm'
+  const modal = document.getElementById('authModal');
+  const openBtn = document.getElementById('openAuthBtn');
+  const badge = document.getElementById('userBadge');
+  const nameEl = document.getElementById('userName');
+  const msgEl = document.getElementById('authMsg');
+  const codeEl = document.getElementById('authCode');
+  const submitBtn = document.getElementById('authSubmit');
+  const toggleBtn = document.getElementById('authToggle');
+  const titleEl = document.getElementById('authTitle');
+
+  async function cognito(action, payload) {
+    const res = await fetch(COGNITO_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-amz-json-1.1',
+        'X-Amz-Target': `AWSCognitoIdentityProviderService.${action}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.__type || 'Auth failed');
+    return data;
+  }
+
+  function renderUser(email) {
+    if (!badge || !openBtn) return;
+    if (email) {
+      openBtn.hidden = true;
+      badge.hidden = false;
+      nameEl.textContent = email;
+    } else {
+      openBtn.hidden = false;
+      badge.hidden = true;
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    msgEl.textContent = '';
+    codeEl.hidden = mode !== 'confirm';
+    codeEl.required = mode === 'confirm';
+    titleEl.textContent = mode === 'signup' ? 'Create account (AWS Cognito)' : mode === 'confirm' ? 'Confirm email' : 'Sign in (AWS Cognito)';
+    submitBtn.textContent = mode === 'signup' ? 'Sign up' : mode === 'confirm' ? 'Verify' : 'Sign in';
+    toggleBtn.textContent = mode === 'signin' ? 'Create account' : 'Back to sign in';
+  }
+
+  openBtn?.addEventListener('click', () => { setMode('signin'); modal?.showModal(); });
+  document.getElementById('authClose')?.addEventListener('click', () => modal?.close());
+  toggleBtn?.addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
+
+  document.getElementById('authForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPass').value;
+    msgEl.textContent = 'Working...';
+    try {
+      if (mode === 'signup') {
+        await cognito('SignUp', { ClientId: CLIENT_ID, Username: email, Password: password, UserAttributes: [{ Name: 'email', Value: email }] });
+        setMode('confirm');
+        msgEl.textContent = 'Check your email for the verification code.';
+      } else if (mode === 'confirm') {
+        await cognito('ConfirmSignUp', { ClientId: CLIENT_ID, Username: email, ConfirmationCode: codeEl.value.trim() });
+        setMode('signin');
+        msgEl.textContent = 'Verified! You can sign in now.';
+      } else {
+        await cognito('InitiateAuth', { AuthFlow: 'USER_PASSWORD_AUTH', ClientId: CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: password } });
+        localStorage.setItem(STORAGE_KEY, email);
+        renderUser(email);
+        modal?.close();
+      }
+    } catch (err) {
+      msgEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById('signOutBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    renderUser(null);
+  });
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) renderUser(saved);
+})();
+
+/* ---------- Currency Selector ---------- */
+(() => {
+  const sel = document.getElementById('currencySel');
+  if (!sel) return;
+  const saved = localStorage.getItem('localrig_currency');
+  const lang = (navigator.language || 'en-US').toLowerCase();
+  const auto = lang.endsWith('-gb') || lang.endsWith('-uk') ? 'GBP'
+    : lang.endsWith('-in') ? 'INR'
+    : lang.endsWith('-sg') ? 'SGD'
+    : lang.endsWith('-au') ? 'AUD'
+    : lang.startsWith('ja') ? 'JPY'
+    : (lang.startsWith('th') || lang.endsWith('-th')) ? 'THB'
+    : (lang.startsWith('de') || lang.startsWith('fr') || lang.startsWith('es') || lang.startsWith('it') || lang.startsWith('nl') || lang.endsWith('-eu')) ? 'EUR'
+    : 'USD';
+  sel.value = saved || auto;
+  sel.addEventListener('change', () => {
+    localStorage.setItem('localrig_currency', sel.value);
+    location.reload();
+  });
+})();
+
+/* ---------- Online Persistence (/api/prefs) ---------- */
+(() => {
+  const getUser = () => localStorage.getItem('localrig_cognito_user');
+
+  async function syncDown() {
+    const user = getUser();
+    if (!user) return;
+    try {
+      const res = await fetch('/api/prefs?user=' + encodeURIComponent(user));
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.currency && data.currency !== localStorage.getItem('localrig_currency')) {
+        localStorage.setItem('localrig_currency', data.currency);
+        const sel = document.getElementById('currencySel');
+        if (sel) sel.value = data.currency;
+      }
+    } catch (_) {}
+  }
+
+  async function syncUp() {
+    const user = getUser();
+    if (!user) return;
+    try {
+      await fetch('/api/prefs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user,
+          data: { currency: localStorage.getItem('localrig_currency') || 'USD' },
+        }),
+      });
+    } catch (_) {}
+  }
+
+  document.getElementById('currencySel')?.addEventListener('change', syncUp);
+  syncDown();
 })();
