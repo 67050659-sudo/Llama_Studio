@@ -799,3 +799,21 @@
   document.getElementById('currencySel')?.addEventListener('change', syncUp);
   syncDown();
 })();
+
+/* ---------- Live FX Rates & Parts Sync ---------- */
+(() => {
+  fetch('/api/rates')
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (!data?.rates) return;
+      window.LocalRigLiveRates = data;
+    })
+    .catch(() => {});
+
+  fetch('/api/parts')
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (data) window.LocalRigLiveParts = data;
+    })
+    .catch(() => {});
+})();
