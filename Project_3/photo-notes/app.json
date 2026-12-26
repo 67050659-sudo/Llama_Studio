@@ -16,7 +16,10 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -28,6 +31,12 @@
           "cameraPermission": "Photo Notes uses the camera to add a photo to your note."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "838cec90-fde6-4549-bc65-929634e6f09e"
+      }
+    },
+    "owner": "quaint2026"
   }
 }
