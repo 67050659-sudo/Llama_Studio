@@ -461,8 +461,10 @@ main { max-width: 1140px; margin: 0 auto; padding: 0 24px 40px; }
 /* Visual Polish */
 body {
   background-image:
+    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
     radial-gradient(900px 420px at 15% -10%, rgba(255, 106, 0, 0.14), transparent 60%),
     radial-gradient(700px 380px at 85% 5%, rgba(59, 130, 246, 0.10), transparent 60%);
+  background-size: 24px 24px, 100% 100%, 100% 100%;
 }
 .mode, .task, .model:not(.off), .reason {
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
@@ -472,8 +474,17 @@ body {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 .btn.primary {
-  background: linear-gradient(135deg, #ff6a00, #ff8c38);
-  box-shadow: 0 6px 18px rgba(255, 106, 0, 0.28);
+  background: #1e293b !important;
+  color: #ffffff !important;
+  border: 1px solid #334155 !important;
+  box-shadow: none !important;
+}
+.btn.primary:disabled {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+  cursor: not-allowed;
+  opacity: 0.75;
 }
 .btn.primary:hover:not(:disabled) {
   filter: brightness(1.06);

@@ -766,6 +766,15 @@
 (() => {
   const getUser = () => localStorage.getItem('localrig_cognito_user');
 
+  function collectState() {
+    return {
+      currency: localStorage.getItem('localrig_currency') || 'USD',
+      tasks: [...document.querySelectorAll('.task[aria-pressed="true"]')].map(el => el.dataset.task),
+      models: [...document.querySelectorAll('.model[aria-pressed="true"]')].map(el => el.dataset.model),
+      together: Boolean(document.getElementById('together')?.checked),
+    };
+  }
+
   async function syncDown() {
     const user = getUser();
     if (!user) return;
@@ -778,6 +787,14 @@
         const sel = document.getElementById('currencySel');
         if (sel) sel.value = data.currency;
       }
+      if (Array.isArray(data.tasks)) {
+        data.tasks.forEach(id => {
+          const btn = document.querySelector(`.task[data-task="${id}"]`);
+          if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click();
+        });
+      }
+      const tog = document.getElementById('together');
+      if (tog && typeof data.together === 'boolean') tog.checked = data.together;
     } catch (_) {}
   }
 
@@ -788,15 +805,16 @@
       await fetch('/api/prefs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user,
-          data: { currency: localStorage.getItem('localrig_currency') || 'USD' },
-        }),
+        body: JSON.stringify({ user, data: collectState() }),
       });
     } catch (_) {}
   }
 
+  document.addEventListener('click', e => {
+    if (e.target.closest('.task, .model, #toStep2, #toStep3')) setTimeout(syncUp, 50);
+  });
   document.getElementById('currencySel')?.addEventListener('change', syncUp);
+  document.getElementById('together')?.addEventListener('change', syncUp);
   syncDown();
 })();
 
