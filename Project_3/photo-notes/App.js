@@ -1,276 +1,362 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
   View,
+  TextInput,
   TouchableOpacity,
   FlatList,
   SafeAreaView,
   StatusBar,
-  Platform,
-  Animated,
-  Easing,
+  Image,
+  Linking,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import Dice3D from './Dice3D';
+import { Directory, File, Paths } from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
+
+const notesFile = new File(Paths.document, 'notes.json');
+const photosDir = new Directory(Paths.document, 'photos');
 
 export default function App() {
-  const [currentRoll, setCurrentRoll] = useState(null);
-  const [history, setHistory] = useState([]);
-  const spinAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const [noteText, setNoteText] = useState('');
+  const [pendingPhoto, setPendingPhoto] = useState(null);
+  const [notes, setNotes] = useState([]);
+  const [permissionMessage, setPermissionMessage] = useState('');
+  const [showSettingsButton, setShowSettingsButton] = useState(false);
 
-  // The list of standard DnD dice types
-  const diceTypes = [
-    { label: 'D4', sides: 4 },
-    { label: 'D6', sides: 6 },
-    { label: 'D8', sides: 8 },
-    { label: 'D10', sides: 10 },
-    { label: 'D12', sides: 12 },
-    { label: 'D20', sides: 20 },
-    { label: 'D100', sides: 100 },
-  ];
+  useEffect(() => {
+    loadNotes();
+  }, []);
 
-  // Generates a random number based on the die sides and updates state
-  const rollDie = (die) => {
-    const result = Math.floor(Math.random() * die.sides) + 1;
-    const rollEntry = {
-      id: Date.now().toString(),
-      label: die.label,
-      result: result,
-      timestamp: new Date().toLocaleTimeString(),
-    };
-
-    setCurrentRoll(rollEntry);
-    setHistory((prev) => [rollEntry, ...prev].slice(0, 50));
-
-    spinAnim.setValue(0);
-    scaleAnim.setValue(0.6);
-    Animated.parallel([
-      Animated.timing(spinAnim, {
-        toValue: 1,
-        duration: 450,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 4,
-        tension: 80,
-        useNativeDriver: true,
-      }),
-    ]).start();
+  const loadNotes = () => {
+    try {
+      if (notesFile.exists) {
+        const content = notesFile.textSync();
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed)) {
+          setNotes(parsed);
+        }
+      }
+    } catch {
+      setNotes([]);
+    }
   };
 
-  const spin = spinAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
-  });
+  const saveNotes = (updatedNotes) => {
+    try {
+      notesFile.write(JSON.stringify(updatedNotes));
+    } catch {
+      // Ignore write errors
+    }
+  };
 
-  // Renders a single die button in the grid
-  const renderDieButton = (die) => (
-    <TouchableOpacity
-      key={die.label}
-      style={styles.dieButton}
-      onPress={() => rollDie(die)}
-    >
-      <Dice3D type={die.label} size={42} />
-      <Text style={styles.dieButtonText}>{die.label}</Text>
-    </TouchableOpacity>
-  );
+  const ensurePhotosDir = () => {
+    if (!photosDir.exists) {
+      photosDir.create({ intermediates: true });
+    }
+  };
 
-  // Renders a historical roll entry in the list
-  const renderHistoryItem = ({ item }) => (
-    <View style={styles.historyItem}>
-      <Text style={styles.historyText}>
-        {item.label}: <Text style={styles.historyResult}>{item.result}</Text>
-      </Text>
-      <Text style={styles.historyTime}>{item.timestamp}</Text>
-    </View>
-  );
+  const savePhotoToDocuments = (sourceUri) => {
+    ensurePhotosDir();
+    const fileName = `photo-${Date.now()}.jpg`;
+    const sourceFile = new File(sourceUri);
+    const destFile = new File(photosDir, fileName);
+    sourceFile.copy(destFile);
+    return fileName;
+  };
+
+  const openCamera = async () => {
+    const result = await ImagePicker.launchCameraAsync({
+      quality: 0.5,
+    });
+
+    if (result.canceled || !result.assets || result.assets.length === 0) {
+      return;
+    }
+
+    const fileName = savePhotoToDocuments(result.assets[0].uri);
+    setPendingPhoto(fileName);
+  };
+
+  const handleTakePhoto = async () => {
+    setPermissionMessage('');
+    setShowSettingsButton(false);
+
+    try {
+      let permission = await ImagePicker.getCameraPermissionsAsync();
+
+      if (!permission.granted && permission.canAskAgain) {
+        permission = await ImagePicker.requestCameraPermissionsAsync();
+      }
+
+      if (permission.granted) {
+        await openCamera();
+        return;
+      }
+
+      if (permission.canAskAgain) {
+        setPermissionMessage(
+          'The camera is needed to add a photo. Tap Take photo to allow it.'
+        );
+        return;
+      }
+
+      setPermissionMessage('Camera access is off. Turn it on in Settings.');
+      setShowSettingsButton(true);
+    } catch (error) {
+      setPermissionMessage(error?.message || 'Could not open camera.');
+    }
+  };
+
+  const addNote = () => {
+    const trimmed = noteText.trim();
+    if (!trimmed && !pendingPhoto) {
+      return;
+    }
+
+    const newNote = {
+      id: Date.now().toString(),
+      text: trimmed,
+      photo: pendingPhoto || undefined,
+      createdAt: new Date().toLocaleString(),
+    };
+
+    const updated = [newNote, ...notes];
+    setNotes(updated);
+    saveNotes(updated);
+    setNoteText('');
+    setPendingPhoto(null);
+  };
+
+  const getPhotoUri = (fileName) => {
+    if (!fileName) {
+      return null;
+    }
+    return new File(photosDir, fileName).uri;
+  };
+
+  const renderNote = ({ item }) => {
+    const photoUri = getPhotoUri(item.photo);
+    return (
+      <View style={styles.noteItem}>
+        {photoUri ? (
+          <Image source={{ uri: photoUri }} style={styles.noteThumbnail} />
+        ) : null}
+        <View style={styles.noteContent}>
+          {item.text ? <Text style={styles.noteText}>{item.text}</Text> : null}
+          {item.createdAt ? (
+            <Text style={styles.noteDate}>{item.createdAt}</Text>
+          ) : null}
+        </View>
+      </View>
+    );
+  };
 
   return (
-    <LinearGradient
-      colors={['#3d2b1f', '#1a120b', '#000000']}
-      style={styles.background}
-    >
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar barStyle="light-content" />
-        
-        <View style={styles.header}>
-          <Text style={styles.title}>Elder's Dice</Text>
-          <Text style={styles.subtitle}>Touch a die to cast your fate</Text>
-        </View>
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.header}>
+        <Text style={styles.title}>Photo Notes</Text>
+      </View>
 
-        <View style={styles.resultContainer}>
-          {currentRoll ? (
-            <Animated.View
-              style={[
-                styles.resultBox,
-                { transform: [{ rotate: spin }, { scale: scaleAnim }] },
-              ]}
-            >
-              <Dice3D
-                type={currentRoll.label}
-                size={112}
-                value={currentRoll.result}
-              />
-              <Text style={styles.resultLabel}>{currentRoll.label}</Text>
-            </Animated.View>
-          ) : (
-            <Text style={styles.placeholderText}>Roll to begin</Text>
-          )}
-        </View>
+      <View style={styles.inputSection}>
+        <TextInput
+          style={styles.input}
+          placeholder="Write a note..."
+          value={noteText}
+          onChangeText={setNoteText}
+          multiline
+        />
 
-        <View style={styles.diceGrid}>
-          {diceTypes.map(renderDieButton)}
-        </View>
+        {pendingPhoto ? (
+          <View style={styles.previewRow}>
+            <Image
+              source={{ uri: getPhotoUri(pendingPhoto) }}
+              style={styles.previewImage}
+            />
+            <Text style={styles.previewLabel}>Photo attached</Text>
+          </View>
+        ) : null}
 
-        <View style={styles.historySection}>
-          <Text style={styles.historyTitle}>Scroll of History</Text>
-          <FlatList
-            data={history}
-            keyExtractor={(item) => item.id}
-            renderItem={renderHistoryItem}
-            contentContainerStyle={styles.historyList}
-            ListEmptyComponent={
-              <Text style={styles.emptyHistory}>No rolls recorded yet.</Text>
-            }
-          />
+        {permissionMessage ? (
+          <View style={styles.permissionBox}>
+            <Text style={styles.permissionText}>{permissionMessage}</Text>
+            {showSettingsButton ? (
+              <TouchableOpacity
+                style={styles.settingsButton}
+                onPress={() => Linking.openSettings()}
+              >
+                <Text style={styles.settingsButtonText}>Open Settings</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
+
+        <View style={styles.buttonRow}>
+          <TouchableOpacity
+            style={styles.photoButton}
+            onPress={handleTakePhoto}
+          >
+            <Text style={styles.photoButtonText}>Take photo</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.addButton} onPress={addNote}>
+            <Text style={styles.addButtonText}>Add note</Text>
+          </TouchableOpacity>
         </View>
-      </SafeAreaView>
-    </LinearGradient>
+      </View>
+
+      <FlatList
+        data={notes}
+        keyExtractor={(item) => item.id}
+        renderItem={renderNote}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>No notes yet.</Text>
+        }
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
+  container: {
     flex: 1,
-  },
-  safeArea: {
-    flex: 1,
+    backgroundColor: '#f8fafc',
   },
   header: {
-    alignItems: 'center',
-    marginTop: 20,
     paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
   },
   title: {
-    fontSize: 36,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#d4af37', // Gold
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 5,
-    fontFamily: Platform.OS === 'ios' ? 'Papyrus' : 'serif',
+    color: '#0f172a',
   },
-  subtitle: {
+  inputSection: {
+    paddingHorizontal: 20,
+    marginBottom: 16,
+    gap: 10,
+  },
+  input: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 16,
+    minHeight: 80,
+    textAlignVertical: 'top',
+    color: '#0f172a',
+  },
+  previewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  previewImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 8,
+  },
+  previewLabel: {
     fontSize: 14,
-    color: '#a68a56',
-    marginTop: 5,
-    fontStyle: 'italic',
+    color: '#475569',
   },
-  resultContainer: {
-    height: 180,
+  permissionBox: {
+    backgroundColor: '#fef3c7',
+    borderWidth: 1,
+    borderColor: '#f59e0b',
+    borderRadius: 10,
+    padding: 12,
+    gap: 8,
+  },
+  permissionText: {
+    fontSize: 14,
+    color: '#92400e',
+  },
+  settingsButton: {
+    backgroundColor: '#b45309',
+    minHeight: 48,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 20,
+    paddingHorizontal: 14,
   },
-  resultBox: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 240, 0.1)', // Translucent Ivory
-    padding: 30,
-    borderRadius: 100,
-    borderWidth: 2,
-    borderColor: '#d4af37',
-    width: 160,
-    height: 160,
-    justifyContent: 'center',
-  },
-  resultLabel: {
-    fontSize: 18,
-    color: '#a68a56',
+  settingsButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
     fontWeight: '600',
   },
-  resultValue: {
-    fontSize: 64,
-    fontWeight: 'bold',
-    color: '#fffff0', // Ivory
-  },
-  placeholderText: {
-    fontSize: 20,
-    color: '#4a3728',
-    fontStyle: 'italic',
-  },
-  diceGrid: {
+  buttonRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    gap: 15,
+    gap: 10,
   },
-  dieButton: {
-    backgroundColor: '#4a3728',
-    width: 70,
-    height: 70,
+  photoButton: {
+    flex: 1,
+    backgroundColor: '#e2e8f0',
+    minHeight: 48,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#d4af37',
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
+    paddingHorizontal: 16,
   },
-  dieButtonText: {
-    color: '#d4af37',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  historySection: {
-    flex: 1,
-    marginTop: 30,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    padding: 20,
-  },
-  historyTitle: {
-    fontSize: 20,
-    color: '#d4af37',
-    marginBottom: 15,
-    textAlign: 'center',
-    fontWeight: 'bold',
-    fontFamily: Platform.OS === 'ios' ? 'Papyrus' : 'serif',
-  },
-  historyList: {
-    paddingBottom: 20,
-  },
-  historyItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(212, 175, 55, 0.2)',
-  },
-  historyText: {
-    color: '#a68a56',
+  photoButtonText: {
+    color: '#0f172a',
     fontSize: 16,
+    fontWeight: '600',
   },
-  historyResult: {
-    color: '#fffff0',
-    fontWeight: 'bold',
+  addButton: {
+    flex: 1,
+    backgroundColor: '#2563eb',
+    minHeight: 48,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
   },
-  historyTime: {
-    color: '#4a3728',
+  addButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    gap: 10,
+  },
+  noteItem: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 10,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  noteThumbnail: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+  },
+  noteContent: {
+    flex: 1,
+  },
+  noteText: {
+    fontSize: 16,
+    color: '#0f172a',
+  },
+  noteDate: {
     fontSize: 12,
+    color: '#64748b',
+    marginTop: 6,
   },
-  emptyHistory: {
+  emptyText: {
     textAlign: 'center',
-    color: '#4a3728',
-    marginTop: 20,
-    fontStyle: 'italic',
+    color: '#64748b',
+    marginTop: 32,
+    fontSize: 16,
   },
 });
